@@ -4,15 +4,6 @@
 
 Railway Reservation System
 
-## Team Members
-
-* Harinandh Reddy – UML design and code implementation
-* Ch. Sai Nitesh Reddy – Helped with documentation and formatting
-* Innamuri Ganesh – Assisted in testing the program output
-* Thummalapalli Vardhan – Helped in preparing diagrams
-* P.V.V. Charan Raj – Helped in organizing repository files
-
-
 ## Problem Description
 
 A menu-driven console application where passengers register, search trains, pick a seat from a seat map, book tickets and cancel them. Admins manage the train list and view bookings. All data is saved to files, so accounts, trains and tickets survive a restart.
@@ -88,14 +79,14 @@ Admin:
   * Custom checked exceptions
 * UML Diagrams (see `Phase2`):
 
-  * Class Diagram
-  * Sequence Diagram
+  * Class Diagrams
+  * Sequence Diagrams
   * Use Case Diagram
 
 ## Repository Structure
 
 /Phase1 – Problem analysis
-/Phase2 – UML diagrams (original design)
+/Phase2 – UML design (matches the current code)
 /src – Source code files
 /test – Test runner
 /output – Output screenshots
@@ -122,7 +113,7 @@ README.md – Project details
 * `Train` keeps the tickets booked on it (composition) and each `Passenger` keeps references to their own tickets (aggregation).
 * Seat availability is derived from the confirmed tickets, so there is one source of truth and a cancellation frees the seat automatically.
 * `Ticket` stores the train name, route and times as they were when booked, so a ticket stays correct after the train is renamed, rescheduled or deleted.
-* The UML diagrams in `Phase2` describe the original design. The classes `RailwaySystem`, `DataStore`, `ConsoleApp` and `BookingStatus` were added later and are not in those diagrams yet.
+* The class, use-case and sequence diagrams in `Phase2` match the current code, including `RailwaySystem`, `DataStore`, `ConsoleApp` and `BookingStatus`.
 
 ## Known Limitations
 

@@ -1,81 +1,134 @@
 package railway;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 public class Train {
 
-	private String trainID;
+	private final String trainID;
 	private String trainName;
 	private String sourceStation;
 	private String destination;
-	private String departureTime;
-	private String arrivalTime;
-	private int    availableSeats;
+	private LocalTime departureTime;
+	private LocalTime arrivalTime;
+	private int totalSeats;
+	private double farePerSeat;
 
-	private ArrayList<Ticket> tickets;
+	private final List<Ticket> tickets = new ArrayList<Ticket>();
 
 	public Train(String trainID, String trainName, String sourceStation,
-			String destination, String departureTime,
-			String arrivalTime, int availableSeats) {
-		this.trainID        = trainID;
-		this.trainName      = trainName;
-		this.sourceStation  = sourceStation;
-		this.destination    = destination;
-		this.departureTime  = departureTime;
-		this.arrivalTime    = arrivalTime;
-		this.availableSeats = availableSeats;
-		this.tickets        = new ArrayList<Ticket>();
+			String destination, LocalTime departureTime, LocalTime arrivalTime,
+			int totalSeats, double farePerSeat) {
+		this.trainID       = trainID;
+		this.trainName     = trainName;
+		this.sourceStation = sourceStation;
+		this.destination   = destination;
+		this.departureTime = departureTime;
+		this.arrivalTime   = arrivalTime;
+		this.totalSeats    = totalSeats;
+		this.farePerSeat   = farePerSeat;
 	}
 
-	public boolean checkAvailability(String source, String destination) {
-		if (this.sourceStation.equalsIgnoreCase(source)
-				&& this.destination.equalsIgnoreCase(destination)
-				&& this.availableSeats > 0) {
-			System.out.println("  [" + trainName + "] " + source
-					+ " to " + destination
-					+ " | Seats available: " + availableSeats);
-			return true;
+	public boolean connects(String source, String dest) {
+		return sourceStation.equalsIgnoreCase(source.trim())
+				&& destination.equalsIgnoreCase(dest.trim());
+	}
+
+	public Set<Integer> bookedSeats(LocalDate date) {
+		Set<Integer> seats = new TreeSet<Integer>();
+		for (Ticket t : tickets) {
+			if (t.getStatus() == BookingStatus.CONFIRMED && t.getJourneyDate().equals(date)) {
+				seats.add(t.getSeatNumber());
+			}
 		}
-		return false;
+		return seats;
 	}
 
-	public void updateSeats(String trainID, String seatNumber) {
-		if (this.trainID.equals(trainID) && availableSeats > 0) {
-			availableSeats--;
-			System.out.println("Seat " + seatNumber + " reserved on "
-					+ trainName + ". Remaining seats: " + availableSeats);
-		} else {
-			System.out.println("No seats available on " + trainName);
-		}
+	public int availableSeats(LocalDate date) {
+		return totalSeats - bookedSeats(date).size();
 	}
 
+	public boolean isSeatFree(LocalDate date, int seat) {
+		return seat >= 1 && seat <= totalSeats && !bookedSeats(date).contains(seat);
+	}
 
 	public void addTicket(Ticket ticket) {
 		tickets.add(ticket);
 	}
 
-	public void getSchedule() {
-		System.out.println("  " + trainID + " | " + trainName
+	public List<Ticket> getTickets() {
+		return Collections.unmodifiableList(tickets);
+	}
+
+	public boolean hasActiveBookings(LocalDateTime now) {
+		for (Ticket t : tickets) {
+			if (t.isActive(now)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public int highestActiveSeat(LocalDateTime now) {
+		int highest = 0;
+		for (Ticket t : tickets) {
+			if (t.isActive(now) && t.getSeatNumber() > highest) {
+				highest = t.getSeatNumber();
+			}
+		}
+		return highest;
+	}
+
+	public String getSchedule() {
+		return trainID + " | " + trainName
 				+ " | " + sourceStation + " to " + destination
 				+ " | Dep: " + departureTime
 				+ " | Arr: " + arrivalTime
-				+ " | Seats: " + availableSeats);
+				+ " | Seats: " + totalSeats
+				+ " | Fare: Rs." + String.format("%.2f", farePerSeat);
 	}
 
-	public String            getTrainID()        { return trainID; }
-	public String            getTrainName()      { return trainName; }
-	public String            getSourceStation()  { return sourceStation; }
-	public String            getDestination()    { return destination; }
-	public String            getDepartureTime()  { return departureTime; }
-	public String            getArrivalTime()    { return arrivalTime; }
-	public int               getAvailableSeats() { return availableSeats; }
-	public ArrayList<Ticket> getTickets()        { return tickets; }
+	public String getTrainID()       { return trainID; }
+	public String getTrainName()     { return trainName; }
+	public String getSourceStation() { return sourceStation; }
+	public String getDestination()   { return destination; }
+	public LocalTime getDepartureTime() { return departureTime; }
+	public LocalTime getArrivalTime()   { return arrivalTime; }
+	public int getTotalSeats()       { return totalSeats; }
+	public double getFarePerSeat()   { return farePerSeat; }
 
 	public void setTrainName(String trainName)         { this.trainName = trainName; }
 	public void setSourceStation(String sourceStation) { this.sourceStation = sourceStation; }
 	public void setDestination(String destination)     { this.destination = destination; }
-	public void setDepartureTime(String departureTime) { this.departureTime = departureTime; }
-	public void setArrivalTime(String arrivalTime)     { this.arrivalTime = arrivalTime; }
-	public void setAvailableSeats(int availableSeats)  { this.availableSeats = availableSeats; }
+	public void setDepartureTime(LocalTime departureTime) { this.departureTime = departureTime; }
+	public void setArrivalTime(LocalTime arrivalTime)     { this.arrivalTime = arrivalTime; }
+	public void setTotalSeats(int totalSeats)          { this.totalSeats = totalSeats; }
+	public void setFarePerSeat(double farePerSeat)     { this.farePerSeat = farePerSeat; }
+
+	String[] toRecord() {
+		return new String[] { trainID, trainName, sourceStation, destination,
+				departureTime.toString(), arrivalTime.toString(),
+				String.valueOf(totalSeats), String.valueOf(farePerSeat) };
+	}
+
+	static Train fromRecord(String[] r) throws RailwayException {
+		if (r.length != 8) {
+			throw new RailwayException("Corrupt train record: expected 8 fields but found " + r.length + ".");
+		}
+		try {
+			return new Train(r[0], r[1], r[2], r[3],
+					LocalTime.parse(r[4]), LocalTime.parse(r[5]),
+					Integer.parseInt(r[6]), Double.parseDouble(r[7]));
+		} catch (NumberFormatException | DateTimeParseException e) {
+			throw new RailwayException("Corrupt train record for " + r[0] + ".", e);
+		}
+	}
 
 }
